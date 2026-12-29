@@ -25,7 +25,7 @@ class Variant(CallbackData, prefix="v"):
 
 
 class Draft(CallbackData, prefix="d"):
-    """action: ok | no | me. nonce eski xabardagi tugma yangi buyurtmani tasdiqlamasligi uchun."""
+    """action: ok | no | me | other | back. nonce eski xabardagi tugma yangi buyurtmani tasdiqlamasligi uchun."""
 
     action: str
     nonce: str

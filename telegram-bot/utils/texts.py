@@ -80,6 +80,12 @@ _T: dict[str, tuple[str, str, str]] = {
     "bad_amount": ("Faqat {min} dan {max} gacha bo'lgan butun son yozing.", "Введите целое число от {min} до {max}.", "Enter a whole number from {min} to {max}."),
     "pcs": ("{n} ta", "{n} шт.", "{n} pcs"),
     "myself": ("🙋 O'zimga ({username})", "🙋 Себе ({username})", "🙋 For me ({username})"),
+    "other_user": ("👤 Boshqa username", "👤 Другой username", "👤 Another username"),
+    "ask_other": (
+        "👤 <b>Boshqa odamga yuborish</b>\n\nUning Telegram username'ini yozib yuboring.\nMasalan: @username\n\n⚠️ Username'ni diqqat bilan tekshiring: xizmat shu hisobga yuboriladi.",
+        "👤 <b>Отправить другому человеку</b>\n\nНапишите его username в Telegram.\nНапример: @username\n\n⚠️ Внимательно проверьте username: услуга придёт на этот аккаунт.",
+        "👤 <b>Send to someone else</b>\n\nType their Telegram username.\nFor example: @username\n\n⚠️ Check the username carefully: the service goes to that account.",
+    ),
     "summary": (
         "🧾 <b>Buyurtmani tekshiring</b>\n\n📦 {product}\n🔹 {option}\n{details}\n💰 <b>Jami: {total}</b>\n\nTasdiqlash orqali foydalanish shartlariga rozilik bildirasiz.",
         "🧾 <b>Проверьте заказ</b>\n\n📦 {product}\n🔹 {option}\n{details}\n💰 <b>Итого: {total}</b>\n\nПодтверждая, вы соглашаетесь с условиями использования.",

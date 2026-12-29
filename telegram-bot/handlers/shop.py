@@ -171,7 +171,11 @@ async def next_step(event: Message | CallbackQuery, state: FSMContext, user: Bot
         await state.set_state(Buy.field)
         buttons: list = [no]
         if field["key"] == "recipient_username" and user.username:
-            buttons.insert(0, (t(user.lang, "myself", username=f"@{user.username}"), Draft(action="me", nonce=d["nonce"])))
+            buttons = [
+                (t(user.lang, "myself", username=f"@{user.username}"), Draft(action="me", nonce=d["nonce"])),
+                (t(user.lang, "other_user"), Draft(action="other", nonce=d["nonce"])),
+                no,
+            ]
         text = f"<b>{escape(field['label'])}</b>\n{escape(field['hint'])}\n\n✏️ {escape(field['placeholder'])}"
         await show(event, text, rows(buttons))
         return
@@ -217,6 +221,23 @@ async def current_draft(callback: CallbackQuery, data: Draft, state: FSMContext,
 async def for_myself(callback: CallbackQuery, callback_data: Draft, state: FSMContext, user: BotUser) -> None:
     if await current_draft(callback, callback_data, state, user) and user.username:
         await save_field(callback, f"@{user.username}", state, user)
+        await callback.answer()
+
+
+@router.callback_query(Draft.filter(F.action == "other"), Buy.field)
+async def for_other(callback: CallbackQuery, callback_data: Draft, state: FSMContext, user: BotUser) -> None:
+    """Holat o'zgarmaydi: keyingi yozilgan matnni got_field username sifatida qabul qiladi."""
+    if await current_draft(callback, callback_data, state, user):
+        nonce = callback_data.nonce
+        buttons = [back(user.lang, Draft(action="back", nonce=nonce)), (t(user.lang, "cancel"), Draft(action="no", nonce=nonce))]
+        await show(callback, t(user.lang, "ask_other"), rows(buttons))
+        await callback.answer()
+
+
+@router.callback_query(Draft.filter(F.action == "back"), Buy.field)
+async def back_to_field(callback: CallbackQuery, callback_data: Draft, state: FSMContext, user: BotUser) -> None:
+    if await current_draft(callback, callback_data, state, user):
+        await next_step(callback, state, user)
         await callback.answer()
 
 
