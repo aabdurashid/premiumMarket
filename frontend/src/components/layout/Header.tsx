@@ -46,7 +46,7 @@ export default function Header() {
         </NavLink>
       )}
       {isAdmin && (
-        <NavLink to="/admin/users" className={navClass} onClick={close}>
+        <NavLink to="/admin" className={navClass} onClick={close}>
           {t.nav.admin}
         </NavLink>
       )}

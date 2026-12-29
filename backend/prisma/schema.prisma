@@ -83,6 +83,10 @@ enum NotificationType {
   ORDER_CANCELLED
   SUPPORT_REPLY
   SYSTEM
+  // Administratorlarga yuboriladigan xabarlar
+  ADMIN_NEW_ORDER
+  ADMIN_ORDER_CANCELLED
+  ADMIN_SUPPORT_MESSAGE
 
   @@map("notification_type")
 }
@@ -403,11 +407,15 @@ model Notification {
   // Bog'liq obyekt (masalan buyurtma ID) — havola qilish uchun
   data      Json?
   isRead    Boolean          @default(false) @map("is_read")
+  // Telegram bot navbati: null — hali yuborilmagan
+  telegramSentAt   DateTime? @map("telegram_sent_at") @db.Timestamptz(3)
+  telegramAttempts Int       @default(0) @map("telegram_attempts")
   createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRead, createdAt])
+  @@index([telegramSentAt, createdAt])
   @@map("notifications")
 }
 

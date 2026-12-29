@@ -45,6 +45,9 @@ export const env = {
   BOT_API_SECRET: process.env.BOT_API_SECRET ?? "",
   // Bot orqali kirish so'rovining amal qilish muddati (soniya)
   LOGIN_REQUEST_TTL: int("LOGIN_REQUEST_TTL", 300),
+  // AI yordamchi (ixtiyoriy). Kalit bo'lmasa AI o'chiq turadi, qolgan hammasi ishlayveradi
+  OPENAI_API_KEY: (process.env.OPENAI_API_KEY ?? "").trim(),
+  OPENAI_MODEL: (process.env.OPENAI_MODEL ?? "").trim() || "gpt-6-luna",
   CORS_ORIGINS: (process.env.CORS_ORIGIN ?? "http://localhost:5173")
     .split(",")
     .map((s) => s.trim())

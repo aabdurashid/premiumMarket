@@ -1,7 +1,7 @@
 /**
  * Namuna katalog: kategoriyalar, mahsulotlar va variantlar.
  * DIQQAT: narxlar NAMUNA uchun. Haqiqiy narxlar admin panel orqali belgilanadi.
- * Qayta ishga tushirish xavfsiz: mavjud yozuvlar slug bo'yicha yangilanadi.
+ * Qayta ishga tushirish xavfsiz: faqat yo'q mahsulotlar qo'shiladi, admin o'zgartirgan nom va narxlarga tegilmaydi.
  *
  *   npm run db:seed
  */
@@ -257,7 +257,7 @@ async function main() {
   for (const [ci, cat] of catalog.entries()) {
     const category = await prisma.category.upsert({
       where: { slug: cat.slug },
-      update: { name: cat.name, description: cat.description, translations: cat.tr, sortOrder: ci },
+      update: {},
       create: { slug: cat.slug, name: cat.name, description: cat.description, translations: cat.tr, sortOrder: ci },
     });
 
@@ -276,26 +276,23 @@ async function main() {
         sortOrder: pi,
         categoryId: category.id,
       };
-      const product = await prisma.product.upsert({
-        where: { slug: p.slug },
-        update: data,
-        create: { slug: p.slug, ...data },
+      if (await prisma.product.findUnique({ where: { slug: p.slug } })) continue;
+      await prisma.product.create({
+        data: {
+          slug: p.slug,
+          ...data,
+          variants: {
+            create: p.variants.map((v, vi) => ({
+              name: v.name,
+              price: v.price,
+              durationMonths: v.durationMonths ?? null,
+              quantity: v.quantity ?? null,
+              translations: v.tr ?? {},
+              sortOrder: vi,
+            })),
+          },
+        },
       });
-
-      // Variantlar nomi bo'yicha yangilanadi (buyurtmalarga bog'langanlari o'chirilmaydi)
-      for (const [vi, v] of p.variants.entries()) {
-        const existing = await prisma.productVariant.findFirst({ where: { productId: product.id, name: v.name } });
-        const vdata = {
-          price: v.price,
-          durationMonths: v.durationMonths ?? null,
-          quantity: v.quantity ?? null,
-          translations: v.tr ?? {},
-          sortOrder: vi,
-          isActive: true,
-        };
-        if (existing) await prisma.productVariant.update({ where: { id: existing.id }, data: vdata });
-        else await prisma.productVariant.create({ data: { productId: product.id, name: v.name, ...vdata } });
-      }
     }
   }
 

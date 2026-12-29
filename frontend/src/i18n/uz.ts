@@ -1,3 +1,4 @@
+import { panel } from './panel'
 import type { Dict } from './en'
 
 const uz: Dict = {
@@ -297,6 +298,7 @@ const uz: Dict = {
     confirmBlock: (n) => `${n} bloklansinmi?`,
     confirmUnblock: (n) => `${n} blokdan chiqarilsinmi?`,
   },
+  panel: panel.uz,
   notFound: {
     title: '404 — Sahifa topilmadi',
     text: 'Siz qidirgan sahifa mavjud emas yoki ko‘chirilgan.',

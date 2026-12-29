@@ -4,6 +4,7 @@ import type { OrderSource, OrderStatus } from "../../generated/prisma/client.js"
 import { AppError } from "../../utils/AppError.js";
 import { validateDetails } from "../catalog/fields.js";
 import { translated, type Lang } from "../../i18n/lang.js";
+import { notifyAdmins, notifyUser } from "../notifications/notifications.service.js";
 
 /** Buyurtma tekshiruvi xabarlari (mijozga qaytadi) */
 const MSG: Record<Lang, {
@@ -176,15 +177,13 @@ export async function createOrder(userId: string, input: CreateOrderInput, lang:
       },
       include: orderInclude,
     });
-    await tx.notification.create({
-      data: {
-        userId,
-        type: "ORDER_CREATED",
-        title: `Buyurtma ${formatOrderNumber(created.orderNumber)} qabul qilindi`,
-        message: `Buyurtma summasi: ${created.totalAmount.toFixed(0)} ${created.currency}. To'lov bosqichi tez orada ishga tushadi.`,
-        data: { orderId: created.id },
-      },
+    const number = formatOrderNumber(created.orderNumber);
+    const amount = `${created.totalAmount.toFixed(0).replace(/\B(?=(\d{3})+$)/g, " ")} ${created.currency}`;
+    // Botda berilgan buyurtma natijasini mijoz darhol ko'radi — Telegram'ga ikkinchi marta yuborilmaydi
+    await notifyUser(tx, { id: userId, lang }, { type: "ORDER_CREATED", number, amount, orderId: created.id }, {
+      skipTelegram: input.source === "TELEGRAM_BOT",
     });
+    await notifyAdmins(tx, { type: "ADMIN_NEW_ORDER", number, amount, orderId: created.id, source: input.source });
     return created;
   });
 

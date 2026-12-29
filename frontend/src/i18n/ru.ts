@@ -1,3 +1,4 @@
+import { panel } from './panel'
 import type { Dict } from './en'
 
 /** Русские окончания: 1 товар, 2 товара, 5 товаров */
@@ -306,6 +307,7 @@ const ru: Dict = {
     confirmBlock: (n) => `Заблокировать ${n}?`,
     confirmUnblock: (n) => `Разблокировать ${n}?`,
   },
+  panel: panel.ru,
   notFound: {
     title: '404 — Страница не найдена',
     text: 'Такой страницы нет или она была перемещена.',

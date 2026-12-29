@@ -29,7 +29,7 @@ PremiumMarket/
 │   ├── prisma.config.ts
 │   └── src/  config, modules, middleware, utils, lib, app.ts, server.ts
 ├── telegram-bot/      Python + aiogram
-│   ├── handlers, keyboards, services, config
+│   ├── handlers, keyboards, middlewares, services, utils, config
 │   ├── main.py
 │   └── requirements.txt
 ├── docs/
@@ -79,6 +79,8 @@ Copy-Item telegram-bot\.env.example telegram-bot\.env
 | `ALLOW_DEV_LOGIN` | Lokal test kirishni yoqish (production'da baribir o'chiq) |
 | `TELEGRAM_BOT_TOKEN` | @BotFather bergan token |
 | `CORS_ORIGIN` | Frontend manzili (`http://localhost:5173`) |
+| `OPENAI_API_KEY` | AI yordamchi kaliti (ixtiyoriy) |
+| `OPENAI_MODEL` | AI modeli (`gpt-6-luna`) |
 
 Tasodifiy `JWT_SECRET` yaratish:
 
@@ -200,6 +202,15 @@ Javob formati: `{ "success": true, "data": ..., "meta"?: ... }` yoki `{ "success
 | GET | `/admin/users/:id` | admin | Foydalanuvchi profili |
 | PATCH | `/admin/users/:id/role` | admin | Rolni o'zgartirish `{ "role": "ADMIN" }` |
 | PATCH | `/admin/users/:id/block` | admin | Bloklash `{ "isBlocked": true }` |
+| GET | `/admin/dashboard` | admin | Umumiy ko'rsatkichlar |
+| GET | `/admin/orders?status=&search=&page=&limit=` | admin | Barcha buyurtmalar va qidiruv |
+| GET | `/admin/orders/:id` | admin | Tafsilot, mijoz va holatlar tarixi |
+| PATCH | `/admin/orders/:id/status` | admin | `{ "status": "PROCESSING" \| "COMPLETED" \| "REJECTED", "comment"? }` |
+| PATCH | `/admin/orders/:id/note` | admin | Ichki izoh |
+| GET, POST | `/admin/products` | admin | Barcha mahsulotlar, yangi qo'shish |
+| GET, PUT | `/admin/products/:id` | admin | Mahsulot, variantlar va narxlar |
+| PATCH | `/admin/products/:id/active` | admin | Sotuvga chiqarish yoki sotuvdan olish |
+| GET | `/admin/categories` | admin | Kategoriyalar ro'yxati |
 | GET | `/categories` | hamma | Faol kategoriyalar (mahsulotlar soni bilan) |
 | GET | `/products?category=&search=&minPrice=&maxPrice=&featured=&sort=&page=&limit=` | hamma | Mahsulotlar, filtr va sahifalash |
 | GET | `/products/:id` | hamma | Mahsulot (ID yoki slug), variantlar va majburiy maydonlar |
@@ -233,7 +244,7 @@ npm run db:seed
 ```
 
 5 ta kategoriya (Premium, Stars, Boost, NFT, GIF), 5 ta mahsulot va 18 ta variant qo'shiladi (ingliz va rus tarjimalari bilan). Buyruqni qayta ishlatsa
-bo'ladi, dublikat yaratmaydi. **Narxlar namuna sifatida qo'yilgan** — haqiqiy narxlarni keyinchalik admin panel yoki
+bo'ladi: faqat yo'q mahsulotlar qo'shiladi, admin o'zgartirgan narxlarga tegilmaydi. **Narxlar namuna sifatida qo'yilgan** — haqiqiy narxlarni keyinchalik admin panel yoki
 Prisma Studio (`npm run prisma:studio`) orqali o'zgartiring.
 
 Xavfsizlik: Helmet sarlavhalari, CORS faqat `CORS_ORIGIN` uchun, begona `Origin` dan kelgan POST/PATCH so'rovlari rad
@@ -247,7 +258,7 @@ npm test
 ```
 
 Testlar alohida `premium_market_test` bazasida ishlaydi (avtomatik yaratiladi) va asosiy bazaga tegmaydi.
-Hozir 69 ta test bor: bot orqali kirish oqimi, Telegram imzosi, chiqish, sessiya muddati, rollar va admin huquqlari,
+Hozir 99 ta test bor: admin panel, bot API'si (katalog, buyurtma, admin, yordam, AI, bildirishnomalar), bot orqali kirish oqimi, Telegram imzosi, chiqish, sessiya muddati, rollar va admin huquqlari,
 katalog filtrlari, buyurtma yaratish (server narxi, tekshiruvlar, boshqa foydalanuvchi buyurtmasini ko'ra olmaslik) va profil.
 
 ## 6. Frontend'ni ishga tushirish
@@ -270,6 +281,9 @@ Sahifalar:
 | `/checkout` | Buyurtmani tasdiqlash (faqat kirganlar) |
 | `/profile` | Shaxsiy kabinet (faqat kirganlar) |
 | `/my-orders`, `/my-orders/:id` | Buyurtmalar ro'yxati va tafsiloti, holat bo'yicha filtr (faqat kirganlar) |
+| `/admin` | Admin panel: umumiy ko'rsatkichlar (faqat admin) |
+| `/admin/orders`, `/admin/orders/:id` | Buyurtmalar: qidiruv, holat, rad etish sababi, ichki izoh, tarix |
+| `/admin/products`, `/admin/products/create`, `/admin/products/:id/edit` | Mahsulot, variant va narxlar (3 tilda) |
 | `/admin/users` | Foydalanuvchilarni boshqarish (faqat admin) |
 
 Kirmagan foydalanuvchi himoyalangan sahifaga kirsa, `/login` ga yo'naltiriladi va kirgandan keyin o'sha sahifaga qaytadi.
@@ -303,7 +317,22 @@ python main.py
 > PowerShell skriptlarni bloklasa, bir marta bajaring:
 > `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 
-Botga `/start` yuborsangiz, u backend holatini ko'rsatadi. Saytdagi kirish tugmasi ham shu bot orqali ishlaydi.
+Bot faqat backend orqali ishlaydi, shuning uchun **avval backendni** ishga tushiring. Saytdagi kirish tugmasi ham shu bot orqali ishlaydi.
+
+**Mijoz uchun:** xizmatlar katalogi, buyurtma berish (tayyor variant yoki maxsus miqdor), buyurtmalarim va bekor qilish,
+yordam, til (UZ / RU / EN). Buyruqlar: `/start`, `/shop`, `/orders`, `/support`, `/lang`, `/cancel`.
+
+**Admin uchun** (`/admin` yoki menyudagi tugma, faqat `ADMIN` rolida): buyurtmalar ro'yxati, ishni boshlash, bajarildi,
+sabab bilan rad etish, murojaatlarga javob, statistika. Admin xabar olishi uchun botga kamida bir marta `/start` yozgan bo'lishi kerak.
+
+**Bildirishnomalar:** backend ularni `notifications` jadvaliga yozadi, bot har 3 soniyada yuborilmaganlarini olib Telegram'ga jo'natadi.
+Bot o'chib qolsa ham xabar 24 soat navbatda turadi. Saytda berilgan buyurtmalar haqida ham xabar keladi.
+
+**AI yordamchi** botda vaqtincha o'chirilgan. Kodi `telegram-bot/handlers/ai.py` va `backend/src/modules/ai` da saqlanadi, lekin ulanmagan.
+
+**To'lov hali ulanmagan:** buyurtma `NEW` holatida yaratiladi, admin uni qo'lda bajaradi, to'lov holati `PENDING` bo'lib qoladi.
+
+Bot API'si: `/api/v1/internal/bot/*` (`X-Bot-Secret` va `X-Telegram-Id` sarlavhalari), kodi `backend/src/modules/internal/bot.app.routes.ts` da.
 Bitta token bilan bot bir vaqtda faqat **bitta** joyda ishlashi mumkin.
 
 ## Ishga tushirish tartibi (qisqacha)

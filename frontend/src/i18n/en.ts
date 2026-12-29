@@ -1,3 +1,4 @@
+import { panel } from './panel'
 /** Asosiy lug'at (ingliz tili). uz.ts va ru.ts shu tuzilishga to'liq mos bo'lishi shart. */
 const en = {
   common: {
@@ -296,6 +297,7 @@ const en = {
     confirmBlock: (n: string) => `Block ${n}?`,
     confirmUnblock: (n: string) => `Unblock ${n}?`,
   },
+  panel: panel.en,
   notFound: {
     title: '404 — Page not found',
     text: 'The page you’re looking for doesn’t exist or has been moved.',

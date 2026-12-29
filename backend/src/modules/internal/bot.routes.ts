@@ -4,6 +4,7 @@ import { requireBotSecret } from "../../middleware/botAuth.js";
 import { valid, validate } from "../../middleware/validate.js";
 import { ok } from "../../utils/response.js";
 import { confirmLoginRequest } from "../auth/bot-login.service.js";
+import { botAppRouter } from "./bot.app.routes.js";
 
 /** Faqat Telegram bot chaqiradigan ichki API: /api/v1/internal/bot */
 export const botInternalRouter = Router();
@@ -36,3 +37,6 @@ botInternalRouter.post("/login/confirm", validate(confirmSchema), async (_req, r
   );
   ok(res, { result });
 });
+
+// Katalog, buyurtma, yordam, AI, bildirishnomalar va admin amallari
+botInternalRouter.use(botAppRouter);

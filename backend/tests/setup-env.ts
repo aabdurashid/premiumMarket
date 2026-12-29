@@ -10,3 +10,4 @@ process.env.CORS_ORIGIN = "http://localhost:5173";
 process.env.TELEGRAM_BOT_USERNAME = "PremiumMarketTestBot";
 process.env.BOT_API_SECRET = TEST_BOT_SECRET;
 process.env.LOGIN_REQUEST_TTL = "300";
+process.env.OPENAI_API_KEY = "";

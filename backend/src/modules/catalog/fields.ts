@@ -38,6 +38,9 @@ const RULES: Record<string, FieldRule> = {
   },
 };
 
+/** Mahsulotga biriktirish mumkin bo'lgan maydonlar */
+export const FIELD_KEYS = ["recipient_username", "channel_link"] as const;
+
 const TEXTS: Record<Lang, Record<string, FieldText>> = {
   en: {
     recipient_username: {
