@@ -50,6 +50,10 @@ class UserMiddleware(BaseMiddleware):
             is_admin=data["role"] == "ADMIN",
             is_blocked=data["isBlocked"],
         )
+        if user.is_blocked:
+            # Saqlanmaydi: admin blokdan chiqarishi bilan bot darhol ishlashi kerak
+            self.forget(u.id)
+            return user
         if len(self._cache) > 10_000:
             self._cache.clear()
         self._cache[u.id] = (time.monotonic() + CACHE_SECONDS, user)
@@ -72,6 +76,8 @@ class UserMiddleware(BaseMiddleware):
         api: BackendClient = data["api"]
         code = (tg_user.language_code or "").split("-")[0]
         lang = code if code in LANGS else "uz"
+        if isinstance(event, Message) and (event.text or "").startswith("/start"):
+            self.forget(tg_user.id)  # /start har doim eng yangi holatni oladi (masalan, yangi admin menyusi)
         try:
             user = await self._load(api, tg_user)
             lang = user.lang

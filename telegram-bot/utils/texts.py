@@ -38,6 +38,33 @@ _T: dict[str, tuple[str, str, str]] = {
     "e_notfound": ("Topilmadi yoki hozir mavjud emas.", "Не найдено или сейчас недоступно.", "Not found or currently unavailable."),
     "e_conflict": ("Holat allaqachon o'zgargan, bu amalni bajarib bo'lmaydi.", "Статус уже изменился, действие недоступно.", "The status has already changed, this action isn't available."),
     "e_denied": ("🚫 Hisobingiz bloklangan yoki bu amal uchun huquq yo'q.", "🚫 Аккаунт заблокирован или нет прав на это действие.", "🚫 Your account is blocked or you don't have permission."),
+    # Saytga kirish
+    "login_ask": (
+        "🔐 <b>PremiumMarket saytiga kirish</b>\n\nSaytga shu Telegram hisobingiz bilan kirmoqchimisiz?\n\n⚠️ Agar hozir saytda o'zingiz kirish tugmasini bosmagan bo'lsangiz, <b>tasdiqlamang</b>: havolani boshqa odam yuborgan bo'lishi mumkin.",
+        "🔐 <b>Вход на сайт PremiumMarket</b>\n\nВойти на сайт с этим аккаунтом Telegram?\n\n⚠️ Если вы сами сейчас не нажимали кнопку входа на сайте, <b>не подтверждайте</b>: ссылку мог прислать посторонний.",
+        "🔐 <b>Sign in to the PremiumMarket website</b>\n\nSign in with this Telegram account?\n\n⚠️ If you didn't just press the sign-in button on the website yourself, <b>don't confirm</b>: someone else may have sent you this link.",
+    ),
+    "login_confirmed": (
+        "✅ <b>Saytga kirdingiz!</b>\n\nBrauzerga qayting, sahifa o'zi yangilanadi.",
+        "✅ <b>Вы вошли на сайт!</b>\n\nВернитесь в браузер, страница обновится сама.",
+        "✅ <b>You're signed in!</b>\n\nGo back to your browser, the page will update by itself.",
+    ),
+    "login_menu": (
+        "Xaridni shu yerning o'zida ham qilishingiz mumkin 👇",
+        "Покупки можно делать и прямо здесь 👇",
+        "You can also shop right here 👇",
+    ),
+    "login_rejected": ("❌ Saytga kirish bekor qilindi.", "❌ Вход на сайт отменён.", "❌ Website sign-in cancelled."),
+    "login_expired": (
+        "⌛ Havolaning muddati tugagan yoki u allaqachon ishlatilgan. Saytda kirish tugmasini qaytadan bosing.",
+        "⌛ Ссылка устарела или уже использована. Нажмите кнопку входа на сайте ещё раз.",
+        "⌛ This link has expired or was already used. Press the sign-in button on the website again.",
+    ),
+    "login_not_found": (
+        "⚠️ Kirish so'rovi topilmadi. Saytda qaytadan urinib ko'ring.",
+        "⚠️ Запрос на вход не найден. Попробуйте ещё раз на сайте.",
+        "⚠️ Sign-in request not found. Please try again on the website.",
+    ),
     # Do'kon
     "categories": ("🛍 <b>Xizmatlar</b>\n\nBo'limni tanlang:", "🛍 <b>Услуги</b>\n\nВыберите раздел:", "🛍 <b>Services</b>\n\nChoose a section:"),
     "empty_shop": ("Hozircha xizmatlar yo'q.", "Пока нет доступных услуг.", "No services available yet."),

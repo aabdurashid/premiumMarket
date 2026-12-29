@@ -15,9 +15,9 @@ def get_routers() -> list[Router]:
     app.callback_query.outer_middleware(users)
 
     # Tartib muhim: menyu tugmalari va buyruqlar matn kutayotgan holatlardan oldin tekshiriladi
-    menus = [start.router, shop.router, orders.router, support.router, admin.router]
+    # login birinchi: /start login_... havolasi oddiy /start dan oldin tekshiriladi
+    menus = [login.router, start.router, shop.router, orders.router, support.router, admin.router]
     inputs = [shop.input_router, support.input_router, admin.input_router]
     app.include_routers(*menus, *inputs, fallback.router)
 
-    # login birinchi: /start login_... deep-link oddiy /start dan oldin tekshiriladi
-    return [login.router, app]
+    return [app]
